@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CATaur — Applicant Tracking System</title>
+  <meta name="description" content="CATaur is a modern, full-stack Applicant Tracking System built with Next.js and NestJS. Meet the team behind CATaur." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fc;
+      --bg-tertiary: #f0f2f7;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f8f9fc;
+      --border: #e2e5ee;
+      --border-light: #edf0f5;
+      --border-hover: #c8cdd8;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-light: #dbeafe;
+      --accent-bg: #eff6ff;
+      --accent-subtle: rgba(37, 99, 235, 0.06);
+      --gradient-accent: linear-gradient(135deg, #2563eb, #3b82f6);
+      --gradient-hero: linear-gradient(160deg, #f8f9fc 0%, #ffffff 40%, #eff6ff 100%);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+      --shadow-card: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-card-hover: 0 8px 30px rgba(0,0,0,0.08);
+      --font-display: 'Manrope', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --radius: 12px;
+      --radius-lg: 20px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== NAV ========== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 2.5rem;
+      height: 68px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(16px) saturate(180%);
+      background: rgba(255, 255, 255, 0.85);
+      border-bottom: 1px solid var(--border-light);
+      transition: box-shadow 0.3s;
+    }
+    nav.scrolled {
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--gradient-accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.2s;
+      padding: 0.35rem 0;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent);
+      border-radius: 1px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ========== HERO ========== */
+    .hero {
+      position: relative;
+      padding: 10rem 2rem 5rem;
+      background: var(--gradient-hero);
+      overflow: hidden;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .hero-left { }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-light);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+      margin-bottom: 1.75rem;
+      animation: fadeInUp 0.6s ease-out;
+    }
+    .hero-badge .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.75rem, 5vw, 3.75rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 1.25rem;
+      animation: fadeInUp 0.6s ease-out 0.1s both;
+    }
+    .hero h1 .highlight {
+      color: var(--accent);
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 480px;
+      font-weight: 400;
+      line-height: 1.7;
+      margin-bottom: 2rem;
+      animation: fadeInUp 0.6s ease-out 0.2s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      animation: fadeInUp 0.6s ease-out 0.3s both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      background: var(--gradient-accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.25);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(37, 99, 235, 0.3);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-secondary);
+    }
+
+    /* Hero right — stats or visual */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      animation: fadeInUp 0.6s ease-out 0.35s both;
+    }
+    .hero-stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .hero-stat-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .hero-stat-number {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .hero-stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 0.25rem;
+    }
+
+    /* Decorative elements */
+    .hero-decoration {
+      position: absolute;
+      top: 50%;
+      right: -5%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.06) 0%, transparent 70%);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    /* ========== SECTION LAYOUT ========== */
+    section {
+      position: relative;
+      padding: 6rem 2rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      display: inline-block;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+      font-weight: 400;
+      line-height: 1.7;
+    }
+
+    /* ========== TEAM (now right after hero) ========== */
+    #team {
+      background: var(--bg-primary);
+      padding-top: 5rem;
+      padding-bottom: 6rem;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+
+    .team-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 2rem 1.25rem 1.75rem;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .team-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gradient-accent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .team-card:hover {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+    }
+    .team-card:hover::before { opacity: 1; }
+
+    .team-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .team-avatar::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .team-card:hover .team-avatar::after {
+      opacity: 1;
+      border-color: var(--accent-light);
+    }
+
+    /* Professional muted avatar colors */
+    .avatar-zz { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .avatar-gd { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+    .avatar-lh { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+    .avatar-mw { background: linear-gradient(135deg, #db2777, #ec4899); }
+    .avatar-ps { background: linear-gradient(135deg, #ea580c, #f97316); }
+    .avatar-sz { background: linear-gradient(135deg, #059669, #10b981); }
+    .avatar-yz { background: linear-gradient(135deg, #9333ea, #a855f7); }
+    .avatar-yw { background: linear-gradient(135deg, #dc2626, #ef4444); }
+
+    .team-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+      font-family: var(--font-display);
+    }
+    .team-role {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ========== ABOUT ========== */
+    #about { background: var(--bg-secondary); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .about-card {
+      padding: 1.75rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
+    }
+    .about-card:hover {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+    }
+    .about-card-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.1rem;
+      font-size: 1.15rem;
+    }
+    .about-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-family: var(--font-display);
+      color: var(--text-primary);
+    }
+    .about-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+      line-height: 1.65;
+    }
+
+    /* ========== TECH STACK ========== */
+    #tech { background: var(--bg-primary); }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    .tech-item {
+      padding: 1.35rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s, transform 0.2s, border-color 0.3s;
+    }
+    .tech-item:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+    }
+    .tech-item-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+    .tech-item-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+      font-family: var(--font-display);
+    }
+    .tech-item-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* ========== ARCHITECTURE ========== */
+    #architecture { background: var(--bg-secondary); }
+
+    .arch-diagram {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .arch-block {
+      padding: 2rem 1.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .arch-block::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gradient-accent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .arch-block:hover {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+    }
+    .arch-block:hover::before { opacity: 1; }
+
+    .arch-block-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin: 0 auto 1.25rem;
+    }
+    .arch-block h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      font-family: var(--font-display);
+      color: var(--text-primary);
+    }
+    .arch-block p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+      line-height: 1.6;
+    }
+    .arch-block .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    .arch-block .tech-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid var(--accent-light);
+      white-space: nowrap;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: var(--bg-secondary);
+    }
+    footer p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    footer .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    /* ========== DIVIDER ========== */
+    .section-divider {
+      width: 48px;
+      height: 3px;
+      background: var(--gradient-accent);
+      border-radius: 2px;
+      margin: 0 auto 1.25rem;
+    }
+
+    /* ========== ANIMATIONS ========== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+      .hero-content { grid-template-columns: 1fr; gap: 2.5rem; }
+      .hero-stats { max-width: 400px; }
+      .about-grid { grid-template-columns: repeat(2, 1fr); }
+      .tech-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .arch-diagram { grid-template-columns: 1fr; }
+      .nav-links { gap: 1.25rem; }
+    }
+    @media (max-width: 600px) {
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-grid { grid-template-columns: 1fr; }
+      .tech-grid { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      nav { justify-content: center; }
+      section { padding: 4rem 1.25rem; }
+      .hero { padding: 8rem 1.25rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav id="main-nav">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">C</div>
+    CATaur
+  </div>
+  <ul class="nav-links">
+    <li><a href="#team">Team</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#tech">Stack</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+  </ul>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-decoration"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Applicant Tracking System
+      </div>
+      <h1>Streamline Hiring with <span class="highlight">CATaur</span></h1>
+      <p class="hero-subtitle">
+        A modern, full-stack platform connecting recruiters, candidates, and clients on a unified, intelligent hiring ecosystem.
+      </p>
+      <div class="hero-actions">
+        <a href="#about" class="btn-primary">
+          Explore the Project
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h8M10 5l5 5-5 5"/></svg>
+        </a>
+        <a href="#team" class="btn-secondary">
+          Meet the Team
+        </a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat-card">
+        <div class="hero-stat-number">3</div>
+        <div class="hero-stat-label">Service Modules</div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-number">8</div>
+        <div class="hero-stat-label">Team Members</div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-number">8+</div>
+        <div class="hero-stat-label">Technologies</div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-number">3</div>
+        <div class="hero-stat-label">User Portals</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Team Section (FIRST visible section) -->
+<section id="team">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label animate-on-scroll">Our Team</div>
+      <h2 class="section-title animate-on-scroll">Meet the People Behind CATaur</h2>
+      <div class="section-divider animate-on-scroll"></div>
+      <p class="section-desc animate-on-scroll">
+        Eight driven professionals collaborating to build a world-class applicant tracking solution.
+      </p>
+    </div>
+
+    <div class="team-grid">
+      <div class="team-card animate-on-scroll">
+        <div class="team-avatar avatar-zz">ZZ</div>
+        <div class="team-name">Zhiping Zhang</div>
+        <div class="team-role">Team Member</div>
+      </div>
+      <div class="team-card animate-on-scroll">
+        <div class="team-avatar avatar-gd">GD</div>
+        <div class="team-name">Guanmeng Du</div>
+        <div class="team-role">Team Member</div>
+      </div>
+      <div class="team-card animate-on-scroll">
+        <div class="team-avatar avatar-lh">LH</div>
+        <div class="team-name">Licheng Huang</div>
+        <div class="team-role">Team Member</div>
+      </div>
+      <div class="team-card animate-on-scroll">
+        <div class="team-avatar avatar-mw">MW</div>
+        <div class="team-name">Mengxun Wang</div>
+        <div class="team-role">Team Member</div>
+      </div>
+      <div class="team-card animate-on-scroll">
+        <div class="team-avatar avatar-ps">PS</div>
+        <div class="team-name">Pangyu Song</div>
+        <div class="team-role">Team Member</div>
+      </div>
+      <div class="team-card animate-on-scroll">
+        <div class="team-avatar avatar-sz">SZ</div>
+        <div class="team-name">Santiago Zonco</div>
+        <div class="team-role">Team Member</div>
+      </div>
+      <div class="team-card animate-on-scroll">
+        <div class="team-avatar avatar-yz">YZ</div>
+        <div class="team-name">Yanling Zhu</div>
+        <div class="team-role">Team Member</div>
+      </div>
+      <div class="team-card animate-on-scroll">
+        <div class="team-avatar avatar-yw">YW</div>
+        <div class="team-name">Yijie Wu</div>
+        <div class="team-role">Team Member</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label animate-on-scroll">About</div>
+      <h2 class="section-title animate-on-scroll">What is CATaur?</h2>
+      <div class="section-divider animate-on-scroll"></div>
+      <p class="section-desc animate-on-scroll">
+        A comprehensive Applicant Tracking System designed to streamline the hiring process with tailored portals for every stakeholder.
+      </p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-card animate-on-scroll">
+        <div class="about-card-icon">🎯</div>
+        <h3>Recruiter Portal</h3>
+        <p>Manage job orders, track candidates, review applications, and coordinate with client companies from a unified dashboard.</p>
+      </div>
+      <div class="about-card animate-on-scroll">
+        <div class="about-card-icon">👤</div>
+        <h3>Candidate Portal</h3>
+        <p>Browse job listings, submit applications, upload resumes, and track application status with a frictionless interface.</p>
+      </div>
+      <div class="about-card animate-on-scroll">
+        <div class="about-card-icon">🏢</div>
+        <h3>Client Portal</h3>
+        <p>Client companies can manage job orders, review candidate profiles, and collaborate with recruiters efficiently.</p>
+      </div>
+      <div class="about-card animate-on-scroll">
+        <div class="about-card-icon">🤖</div>
+        <h3>AI-Powered Features</h3>
+        <p>Integrated AI capabilities including resume parsing and intelligent recommendations to accelerate talent acquisition.</p>
+      </div>
+      <div class="about-card animate-on-scroll">
+        <div class="about-card-icon">🔐</div>
+        <h3>Secure Authentication</h3>
+        <p>JWT-based auth with role-based access control, WebAuthn/Passkey support, and rate limiting to keep data safe.</p>
+      </div>
+      <div class="about-card animate-on-scroll">
+        <div class="about-card-icon">📊</div>
+        <h3>Observability</h3>
+        <p>Production-grade logging with Pino, centralized in Loki & Grafana. Request ID tracing across services.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tech Stack Section -->
+<section id="tech">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label animate-on-scroll">Technology</div>
+      <h2 class="section-title animate-on-scroll">Built with Modern Tools</h2>
+      <div class="section-divider animate-on-scroll"></div>
+      <p class="section-desc animate-on-scroll">
+        Leveraging cutting-edge open-source technologies for performance, scalability, and developer experience.
+      </p>
+    </div>
+
+    <div class="tech-grid">
+      <div class="tech-item animate-on-scroll">
+        <div class="tech-item-label">Frontend</div>
+        <div class="tech-item-name">Next.js 16</div>
+        <div class="tech-item-desc">React 19, App Router</div>
+      </div>
+      <div class="tech-item animate-on-scroll">
+        <div class="tech-item-label">Styling</div>
+        <div class="tech-item-name">Tailwind CSS 4</div>
+        <div class="tech-item-desc">shadcn/ui components</div>
+      </div>
+      <div class="tech-item animate-on-scroll">
+        <div class="tech-item-label">Backend</div>
+        <div class="tech-item-name">NestJS</div>
+        <div class="tech-item-desc">TypeORM, Passport</div>
+      </div>
+      <div class="tech-item animate-on-scroll">
+        <div class="tech-item-label">Database</div>
+        <div class="tech-item-name">MariaDB</div>
+        <div class="tech-item-desc">Relational, ACID</div>
+      </div>
+      <div class="tech-item animate-on-scroll">
+        <div class="tech-item-label">Cache</div>
+        <div class="tech-item-name">Redis</div>
+        <div class="tech-item-desc">In-memory caching</div>
+      </div>
+      <div class="tech-item animate-on-scroll">
+        <div class="tech-item-label">Storage</div>
+        <div class="tech-item-name">SeaweedFS</div>
+        <div class="tech-item-desc">Distributed file store</div>
+      </div>
+      <div class="tech-item animate-on-scroll">
+        <div class="tech-item-label">Proxy</div>
+        <div class="tech-item-name">Caddy</div>
+        <div class="tech-item-desc">Auto HTTPS</div>
+      </div>
+      <div class="tech-item animate-on-scroll">
+        <div class="tech-item-label">Testing</div>
+        <div class="tech-item-name">Playwright & Jest</div>
+        <div class="tech-item-desc">E2E + Unit tests</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Architecture Section -->
+<section id="architecture">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label animate-on-scroll">Architecture</div>
+      <h2 class="section-title animate-on-scroll">System Overview</h2>
+      <div class="section-divider animate-on-scroll"></div>
+      <p class="section-desc animate-on-scroll">
+        A monorepo with three decoupled services, containerized with Docker Compose for seamless deployment.
+      </p>
+    </div>
+
+    <div class="arch-diagram">
+      <div class="arch-block animate-on-scroll">
+        <div class="arch-block-icon">🖥️</div>
+        <h3>next-client</h3>
+        <p>The frontend application serving role-based portals for recruiters, candidates, and clients.</p>
+        <div class="tech-tags">
+          <span class="tech-tag">Next.js 16</span>
+          <span class="tech-tag">React 19</span>
+          <span class="tech-tag">TypeScript</span>
+          <span class="tech-tag">Tailwind</span>
+        </div>
+      </div>
+      <div class="arch-block animate-on-scroll">
+        <div class="arch-block-icon">⚙️</div>
+        <h3>webapi</h3>
+        <p>The core backend API handling authentication, business logic, and data persistence.</p>
+        <div class="tech-tags">
+          <span class="tech-tag">NestJS</span>
+          <span class="tech-tag">TypeORM</span>
+          <span class="tech-tag">MariaDB</span>
+          <span class="tech-tag">Redis</span>
+        </div>
+      </div>
+      <div class="arch-block animate-on-scroll">
+        <div class="arch-block-icon">📁</div>
+        <h3>file-service</h3>
+        <p>Dedicated file handling service for uploads, downloads, and image processing.</p>
+        <div class="tech-tags">
+          <span class="tech-tag">NestJS</span>
+          <span class="tech-tag">SeaweedFS</span>
+          <span class="tech-tag">Sharp</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <span class="footer-brand">CATaur</span>
+  <p>&copy; 2026 CATaur Team. Built with Next.js, NestJS & more.</p>
+</footer>
+
+<!-- Scripts -->
+<script>
+  // Scroll animation observer
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, i * 60);
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+  );
+  document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+  // Nav shadow on scroll
+  const nav = document.getElementById('main-nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  });
+</script>
+
+</body>
+</html>
